@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mis Recetas</title>
+<meta name="theme-color" content="#7a2e1d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header>
+  <h1>Mis Recetas</h1>
+  <p>Cocina española y del mundo, menús con lo que tienes y cantidades para las personas que digas.</p>
+</header>
+<nav>
+  <button data-view="recetas" class="on">Recetas</button>
+  <button data-view="menu">Menú con mi nevera</button>
+  <button data-view="cocina">Mi cocina</button>
+  <button data-view="ajustes">IA</button>
+</nav>
+<main>
+<section id="view-recetas">
+  <div class="filters">
+    <input id="q" type="search" placeholder="Buscar plato o ingrediente">
+    <select id="cocina"></select>
+    <select id="categoria"></select>
+    <label>Personas <input id="personas" type="number" min="1" step="1" value="4"></label>
+  </div>
+  <p id="count" class="hint"></p>
+  <div id="grid" class="grid"></div>
+  <article id="detail" class="card hidden"></article>
+</section>
+<section id="view-menu" class="hidden">
+  <div class="card">
+    <h2>Qué tengo y qué menú hago</h2>
+    <label>Ingredientes que tengo, con cantidades si las sé</label>
+    <textarea id="nevera" rows="8" placeholder="Ejemplo: 500 g de pollo, 250 g de conejo, 1 kg de arroz, judías verdes, tomate, limón"></textarea>
+    <div class="row">
+      <label>Personas <input id="menu-personas" type="number" min="1" value="4"></label>
+      <label>Días <input id="menu-dias" type="number" min="1" value="1"></label>
+      <label>Plato que quiero, si lo sé <input id="menu-plato" placeholder="Paella, menú semanal…"></label>
+    </div>
+    <button id="ask-ai" class="primary">Pedir menú a la IA</button>
+    <p class="hint">La IA debe decir qué se puede hacer, qué falta comprar, qué sobra o se puede sustituir y cuándo con lo que tienes no quedará bien.</p>
+    <pre id="ai-out"></pre>
+  </div>
+</section>
+<section id="view-cocina" class="hidden">
+  <div class="card">
+    <h2>Mis ollas, sartenes y bandejas</h2>
+    <textarea id="equipo" rows="8" placeholder="Ejemplo: paella de 50 cm, olla de 8 litros, sartén de 28 cm, bandeja de horno de 40 x 30 cm"></textarea>
+    <button id="save-equipo" class="primary">Guardar mi cocina</button>
+    <p id="equipo-msg" class="hint"></p>
+  </div>
+</section>
+<section id="view-ajustes" class="hidden">
+  <div class="card">
+    <h2>Motor de IA</h2>
+    <p>Clave de Gemini guardada solo en este dispositivo. Nunca va en el código.</p>
+    <input id="gemini-key" type="password" placeholder="AQ.… o AIza…" autocomplete="off">
+    <button id="save-key" class="primary">Guardar clave</button>
+    <button id="clear-key">Quitar clave</button>
+    <p id="key-msg" class="hint"></p>
+  </div>
+</section>
+</main>
+<script src="recipes.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
