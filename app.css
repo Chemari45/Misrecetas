@@ -23,3 +23,8 @@ header{background:linear-gradient(135deg,#7a2e1d,#b3542e)}
 
 /* Botón de actualización siempre visible */
 .update-btn{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:999;box-shadow:0 12px 28px -12px rgba(0,0,0,.55);font-size:15px}
+
+/* Botón de actualización arriba a la derecha */
+.update-btn{top:calc(12px + env(safe-area-inset-top));bottom:auto;right:12px;margin-top:0}
+header{padding-right:190px}
+@media(max-width:640px){header{padding-right:150px}.update-btn{font-size:13px;padding:8px 12px}}
