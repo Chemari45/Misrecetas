@@ -10,7 +10,7 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.query
 
 const CUISINE_IMG={'Española':'assets/espanola.jpg','Italiana':'assets/italiana.jpg','Argentina':'assets/argentina.jpg','Ecuatoriana':'assets/ecuatoriana.jpg','Colombiana':'assets/colombiana.jpg','Francesa':'assets/francesa.jpg','Japonesa':'assets/japonesa.jpg','Asiática':'assets/asiatica.jpg','Rumana':'assets/rumana.jpg','Rusa':'assets/rusa.jpg'};
 function renderTiles(){
- const cuisines=uniq(recetas.map(r=>r.cocina));
+ const cuisines=['Española',...uniq(recetas.map(r=>r.cocina)).filter(c=>c!=='Española')];
  $('#cuisine-tiles').innerHTML=cuisines.map(c=>{
   const n=recetas.filter(r=>r.cocina===c).length;
   return `<button class="tile" data-cuisine="${c}" style="background-image:linear-gradient(180deg,transparent 35%,rgba(0,0,0,.72)),url('${CUISINE_IMG[c]||''}')"><span>Cocina ${c.toLowerCase()}</span><small>${n} recetas</small></button>`;
