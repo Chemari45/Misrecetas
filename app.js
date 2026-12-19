@@ -32,7 +32,7 @@ function render(){
 window.showRecipe=id=>{const r=recetas.find(x=>x.id===id),people=Math.max(1,Number($('#personas').value)||4),d=$('#detail');d.classList.remove('hidden');d.innerHTML=`<h2>${r.nombre}</h2><p><span class="tag">${r.cocina}</span><span class="tag">${r.categoria}</span> ${r.minutos} min · para ${people} personas</p><h3>Ingredientes</h3><ul>${scaled(r,people).map(x=>`<li>${x}</li>`).join('')}</ul><h3>Elaboración</h3><p>${r.elaboracion}</p><p class="hint">Sal, especias, aceite y tiempos no siempre se multiplican en línea recta. En grupos grandes puede hacer falta cocinar en tandas según tus ollas y sartenes.</p>`;d.scrollIntoView({behavior:'smooth'})};
 ['q','cocina','categoria','personas'].forEach(id=>$('#'+id).addEventListener('input',render));
 $('#equipo').value=store.get('equipo');
-$('#save-equipo').onclick=()=>{store.set('equipo',$('#equipo').value.trim());$('#equipo-msg').textContent='Guardado en este dispositivo.'};
+$('#save-equipo').onclick=()=>{store.set('equipo',$('#equipo').value.trim());$('#equipo-msg').textContent='Guardado. Se sincronizará con tus otros dispositivos si has conectado la sincronización.';if(window.SyncApp)SyncApp.changed()};
 $('#gemini-key').value=store.get('gemini_key');
 $('#save-key').onclick=()=>{const v=$('#gemini-key').value.trim();if(!/^(AIza[\w-]{20,}|AQ\.[\w-]{20,})$/.test(v)){$('#key-msg').textContent='Esa clave no parece de Gemini.';return}store.set('gemini_key',v);$('#key-msg').textContent='Clave guardada solo en este dispositivo.'};
 $('#clear-key').onclick=()=>{store.del('gemini_key');$('#gemini-key').value='';$('#key-msg').textContent='Clave quitada.'};

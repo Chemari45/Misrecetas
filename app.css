@@ -35,3 +35,11 @@ header{padding-right:190px}
 .tile:first-child span{font-size:34px}
 .tile:first-child small{font-size:17px}
 @media(max-width:640px){.tiles{grid-template-columns:1fr 1fr}.tile:first-child{min-height:190px}.tile:first-child span{font-size:28px}}
+
+
+/* Sincronización entre dispositivos */
+.syncsteps{margin:10px 0;padding-left:22px;line-height:1.55}
+.syncsteps li{margin:6px 0}
+.sync-row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+#sync-box label{display:block;margin:10px 0}
+#sync-box input{width:100%;box-sizing:border-box;margin-top:4px}

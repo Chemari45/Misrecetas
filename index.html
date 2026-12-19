@@ -6,7 +6,7 @@
 <title>Mis Recetas</title>
 <meta name="theme-color" content="#7a2e1d">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="app.css?v=10">
+<link rel="stylesheet" href="app.css?v=11">
 </head>
 <body>
 <header>
@@ -69,10 +69,13 @@
     <button id="clear-key">Quitar clave</button>
     <p id="key-msg" class="hint"></p>
   </div>
+  <div class="card" id="sync-box"></div>
 </section>
 </main>
-<script src="recipes.js?v=10"></script>
-<script src="recipes2.js?v=10"></script>
-<script src="app.js?v=10"></script>
+<script src="recipes.js?v=11"></script>
+<script src="recipes2.js?v=11"></script>
+<script src="app.js?v=11"></script>
+<script>window.SYNC_CFG={prefix:'misrecetas_',file:'misrecetas.json',app:'Mis Recetas',keys:['equipo'],syncedLabel:'tu perfil de cocina (ollas, sartenes y bandejas)',secretLabel:'la clave de Gemini',onApplied:function(){var e=document.querySelector('#equipo');if(e)e.value=localStorage.getItem('misrecetas_equipo')||''}};</script>
+<script src="sync.js?v=11"></script>
 </body>
 </html>
