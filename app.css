@@ -28,3 +28,10 @@ header{background:linear-gradient(135deg,#7a2e1d,#b3542e)}
 .update-btn{top:calc(12px + env(safe-area-inset-top));bottom:auto;right:12px;margin-top:0}
 header{padding-right:190px}
 @media(max-width:640px){header{padding-right:150px}.update-btn{font-size:13px;padding:8px 12px}}
+
+/* Cocina española primero, centrada y más grande */
+.tiles{grid-template-columns:repeat(3,1fr)}
+.tile:first-child{grid-column:1/-1;min-height:230px;align-items:center;text-align:center;justify-content:center}
+.tile:first-child span{font-size:34px}
+.tile:first-child small{font-size:17px}
+@media(max-width:640px){.tiles{grid-template-columns:1fr 1fr}.tile:first-child{min-height:190px}.tile:first-child span{font-size:28px}}
