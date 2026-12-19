@@ -48,4 +48,27 @@ $('#ask-ai').onclick=async()=>{
  }catch(e){out.textContent='Error de Gemini: '+e.message}
 };
 renderTiles();render();
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+/* Botón verde/rojo de actualización */
+(async()=>{
+ const btn=$('#update-btn');if(!btn)return;
+ const setPending=()=>{btn.classList.remove('ok');btn.classList.add('pending');btn.textContent='● Hay cambios: pulsa para actualizar'};
+ const setOk=()=>{btn.classList.remove('pending');btn.classList.add('ok');btn.textContent='● Actualizado'};
+ if(!('serviceWorker' in navigator)){setOk();btn.onclick=()=>location.reload();return}
+ let reg;
+ try{reg=await navigator.serviceWorker.register('sw.js')}catch(e){setOk();btn.onclick=()=>location.reload();return}
+ const check=()=>{if(reg.waiting||reg.installing)setPending();else setOk()};
+ reg.addEventListener('updatefound',()=>{const w=reg.installing;if(w)w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)setPending()})});
+ check();
+ try{await reg.update();check()}catch(e){}
+ btn.onclick=async()=>{
+  btn.textContent='● Buscando cambios…';
+  try{await reg.update()}catch(e){}
+  if(reg.waiting){reg.waiting.postMessage({type:'SKIP_WAITING'});setTimeout(()=>location.reload(),350)}
+  else if(reg.installing){setPending();setTimeout(()=>location.reload(),900)}
+  else{setOk();location.reload()}
+ };
+ let refreshing=false;
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!refreshing){refreshing=true;location.reload()}});
+})();
+
