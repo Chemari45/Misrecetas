@@ -7,6 +7,20 @@ function fill(sel,vals,label){sel.innerHTML='<option value="">'+label+'</option>
 fill($('#cocina'),uniq(recetas.map(r=>r.cocina)),'Todas las cocinas');
 fill($('#categoria'),uniq(recetas.map(r=>r.categoria)),'Todas las secciones');
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));['recetas','menu','cocina','ajustes'].forEach(v=>$('#view-'+v).classList.toggle('hidden',v!==b.dataset.view))});
+
+const CUISINE_IMG={'Española':'assets/espanola.jpg','Italiana':'assets/italiana.jpg','Argentina':'assets/argentina.jpg','Ecuatoriana':'assets/ecuatoriana.jpg','Colombiana':'assets/colombiana.jpg','Francesa':'assets/francesa.jpg','Japonesa':'assets/japonesa.jpg','Asiática':'assets/asiatica.jpg','Rumana':'assets/rumana.jpg','Rusa':'assets/rusa.jpg'};
+function renderTiles(){
+ const cuisines=uniq(recetas.map(r=>r.cocina));
+ $('#cuisine-tiles').innerHTML=cuisines.map(c=>{
+  const n=recetas.filter(r=>r.cocina===c).length;
+  return `<button class="tile" data-cuisine="${c}" style="background-image:linear-gradient(180deg,transparent 35%,rgba(0,0,0,.72)),url('${CUISINE_IMG[c]||''}')"><span>Cocina ${c.toLowerCase()}</span><small>${n} recetas</small></button>`;
+ }).join('');
+ document.querySelectorAll('.tile').forEach(b=>b.onclick=()=>{$('#cocina').value=b.dataset.cuisine;render();$('#count').scrollIntoView({behavior:'smooth'})});
+ const cats=uniq(recetas.map(r=>r.categoria));
+ $('#category-chips').innerHTML='<button class="chip" data-cat="">Todas</button>'+cats.map(c=>`<button class="chip" data-cat="${c}">${c}</button>`).join('');
+ document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{$('#categoria').value=b.dataset.cat;render();$('#count').scrollIntoView({behavior:'smooth'})});
+}
+
 function fmt(n){return Number.isInteger(n)?n:n.toFixed(n<10?1:0).replace('.',',')}
 function scaled(r,people){const f=people/r.base;return r.ingredientes.map(i=>{let q=i.cantidad*f;if(['ud','diente','hoja','rama','mazorca','rebanada'].includes(i.unidad))q=Math.max(1,Math.round(q));if(i.unidad==='g'&&q>=1000)return `${i.nombre}: ${fmt(q/1000)} kg`;if(i.unidad==='ml'&&q>=1000)return `${i.nombre}: ${fmt(q/1000)} l`;return `${i.nombre}: ${fmt(q)} ${i.unidad}`})}
 function render(){
@@ -33,5 +47,5 @@ $('#ask-ai').onclick=async()=>{
   out.textContent=(j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('')||'Sin respuesta.';
  }catch(e){out.textContent='Error de Gemini: '+e.message}
 };
-render();
+renderTiles();render();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
