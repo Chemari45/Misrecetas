@@ -6,7 +6,7 @@ const uniq=a=>[...new Set(a)].sort((x,y)=>x.localeCompare(y,'es'));
 function fill(sel,vals,label){sel.innerHTML='<option value="">'+label+'</option>'+vals.map(v=>`<option>${v}</option>`).join('')}
 fill($('#cocina'),uniq(recetas.map(r=>r.cocina)),'Todas las cocinas');
 fill($('#categoria'),uniq(recetas.map(r=>r.categoria)),'Todas las secciones');
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));['recetas','menu','cocina','ajustes'].forEach(v=>$('#view-'+v).classList.toggle('hidden',v!==b.dataset.view))});
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));['recetas','menu','nevera','semana','cocina','ajustes'].forEach(v=>$('#view-'+v).classList.toggle('hidden',v!==b.dataset.view))});
 
 const CUISINE_IMG={'Española':'assets/espanola.jpg','Italiana':'assets/italiana.jpg','Argentina':'assets/argentina.jpg','Ecuatoriana':'assets/ecuatoriana.jpg','Colombiana':'assets/colombiana.jpg','Francesa':'assets/francesa.jpg','Japonesa':'assets/japonesa.jpg','Asiática':'assets/asiatica.jpg','Rumana':'assets/rumana.jpg','Rusa':'assets/rusa.jpg'};
 function renderTiles(){
@@ -36,18 +36,146 @@ $('#save-equipo').onclick=()=>{store.set('equipo',$('#equipo').value.trim());$('
 $('#gemini-key').value=store.get('gemini_key');
 $('#save-key').onclick=()=>{const v=$('#gemini-key').value.trim();if(!/^(AIza[\w-]{20,}|AQ\.[\w-]{20,})$/.test(v)){$('#key-msg').textContent='Esa clave no parece de Gemini.';return}store.set('gemini_key',v);$('#key-msg').textContent='Clave guardada solo en este dispositivo.'};
 $('#clear-key').onclick=()=>{store.del('gemini_key');$('#gemini-key').value='';$('#key-msg').textContent='Clave quitada.'};
+async function callGemini(prompt){
+ const key=store.get('gemini_key');
+ if(!key)throw new Error('Primero guarda tu clave de Gemini en la pestaña IA.');
+ const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent',{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:.3,maxOutputTokens:8192}})});
+ const j=await r.json();if(!r.ok)throw new Error((j.error&&j.error.message)||('Error '+r.status));
+ return (j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('')||'Sin respuesta.';
+}
+$('#nevera').value=store.get('nevera_texto');
+$('#nevera').addEventListener('input',()=>store.set('nevera_texto',$('#nevera').value));
+$('#ai-out').textContent=store.get('menu_ia');
 $('#ask-ai').onclick=async()=>{
- const key=store.get('gemini_key'),out=$('#ai-out');
- if(!key){out.textContent='Primero guarda tu clave de Gemini en la pestaña IA.';return}
+ const out=$('#ai-out');
  const prompt=`Eres un cocinero práctico y honesto. Con estos ingredientes: ${$('#nevera').value}\nPersonas: ${$('#menu-personas').value}. Días: ${$('#menu-dias').value}. Plato o deseo: ${$('#menu-plato').value||'menú aprovechando lo que hay'}.\nMedios de cocina: ${store.get('equipo')||'no indicados'}.\nResponde en español con: 1) si se puede hacer bien o no y por qué; 2) menú por días; 3) cantidades para ese número de personas; 4) qué falta comprar; 5) qué sobra o se puede sustituir; 6) ollas/sartenes y tandas necesarias. No inventes ingredientes que no tenga sin marcarlos como compra.`;
  out.textContent='Pensando…';
- try{
-  const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent',{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:.3,maxOutputTokens:8192}})});
-  const j=await r.json();if(!r.ok)throw new Error((j.error&&j.error.message)||('Error '+r.status));
-  out.textContent=(j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('')||'Sin respuesta.';
- }catch(e){out.textContent='Error de Gemini: '+e.message}
+ try{out.textContent=await callGemini(prompt);store.set('menu_ia',out.textContent);if(window.SyncApp)SyncApp.changed()}
+ catch(e){out.textContent='Error de Gemini: '+e.message}
 };
 renderTiles();render();
+
+
+/* ===== Mi nevera y caducidades (idea 40) + Menú semanal (idea 42) ===== */
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const jget=(k,d)=>{try{const v=JSON.parse(store.get(k,''));return v??d}catch(e){return d}};
+const jset=(k,v)=>{store.set(k,JSON.stringify(v));if(window.SyncApp)SyncApp.changed()};
+const hoyISO=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const diasHasta=f=>Math.round((new Date(f+'T00:00:00')-new Date(hoyISO()+'T00:00:00'))/86400000);
+function cadLabel(f){const d=diasHasta(f);if(d<0)return{t:'Caducado hace '+(-d)+(d===-1?' día':' días'),cls:'cad-rojo'};if(d===0)return{t:'Caduca hoy',cls:'cad-rojo'};if(d===1)return{t:'Caduca mañana',cls:'cad-ambar'};if(d<=3)return{t:'Caduca en '+d+' días',cls:'cad-ambar'};return{t:'Caduca en '+d+' días',cls:'cad-verde'}}
+let caducidades=jget('caducidades',[]);
+function renderCaducidades(){
+ caducidades.sort((a,b)=>a.fecha.localeCompare(b.fecha));
+ const box=$('#cad-list');
+ box.innerHTML=caducidades.length?caducidades.map((p,i)=>{const l=cadLabel(p.fecha);return `<div class="cad-item"><div><strong>${esc(p.nombre)}</strong>${p.cantidad?' · '+esc(p.cantidad):''}<br><span class="cad-badge ${l.cls}">${l.t}</span> <span class="hint">${esc(p.fecha.split('-').reverse().join('/'))}</span></div><div class="cad-actions"><button data-gastado="${i}">Gastado</button><button data-borrar="${i}">Borrar</button></div></div>`}).join(''):'<p class="hint">Todavía no has apuntado nada. Añade lo primero que tengas en la nevera.</p>';
+ box.querySelectorAll('[data-gastado],[data-borrar]').forEach(b=>b.onclick=()=>{caducidades.splice(Number(b.dataset.gastado??b.dataset.borrar),1);jset('caducidades',caducidades);renderCaducidades()});
+ const urgentes=caducidades.filter(p=>diasHasta(p.fecha)<=2);
+ const banner=$('#caducidad-banner');
+ if(urgentes.length){banner.classList.remove('hidden');banner.innerHTML='⚠️ <strong>Ojo con la nevera:</strong> '+urgentes.map(p=>esc(p.nombre)+' ('+cadLabel(p.fecha).t.toLowerCase()+')').join(', ')+'. <button id="banner-ir">Ver caducidades</button>';
+  $('#banner-ir').onclick=()=>document.querySelector('nav button[data-view="nevera"]').click();
+ }else{banner.classList.add('hidden');banner.innerHTML=''}
+}
+$('#cad-add').onclick=()=>{
+ const nombre=$('#cad-nombre').value.trim(),fecha=$('#cad-fecha').value;
+ if(!nombre||!fecha){$('#cad-msg').textContent='Pon el producto y su fecha de caducidad.';return}
+ caducidades.push({nombre,cantidad:$('#cad-cantidad').value.trim(),fecha});
+ jset('caducidades',caducidades);
+ $('#cad-nombre').value='';$('#cad-cantidad').value='';$('#cad-fecha').value='';
+ $('#cad-msg').textContent='Añadido: '+nombre+'.';
+ renderCaducidades();
+};
+$('#cad-aprovechar').onclick=async()=>{
+ const out=$('#cad-out');
+ if(!caducidades.length){out.textContent='Primero apunta productos con su caducidad.';return}
+ const proximos=[...caducidades].sort((a,b)=>a.fecha.localeCompare(b.fecha)).slice(0,12);
+ const lista=proximos.map(p=>`- ${p.nombre}${p.cantidad?' ('+p.cantidad+')':''}: ${cadLabel(p.fecha).t.toLowerCase()}`).join('\n');
+ $('#nevera').value=proximos.map(p=>p.nombre+(p.cantidad?' '+p.cantidad:'')).join(', ');
+ store.set('nevera_texto',$('#nevera').value);
+ out.textContent='Pensando platos con lo que caduca antes…';
+ const prompt=`Eres un cocinero práctico y honesto. Tengo estos productos en la nevera, ordenados por lo que caduca antes:\n${lista}\nMedios de cocina: ${store.get('equipo')||'no indicados'}.\nResponde en español con platos concretos para gastar primero lo que caduca antes: qué plato, con qué productos de la lista, cantidades orientativas y qué me faltaría comprar (marcado como compra). No inventes ingredientes que no tenga sin marcarlos como compra. Si algo ya está caducado, dime que no lo use.`;
+ try{out.textContent=await callGemini(prompt)}catch(e){out.textContent='Error de Gemini: '+e.message}
+};
+
+/* Menú semanal */
+const DIAS=['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
+const vacia=()=>DIAS.map(()=>({comida:'',cena:''}));
+let semana=jget('semana',null);
+if(!Array.isArray(semana)||semana.length!==7)semana=vacia();
+let semanasGuardadas=jget('semanas_guardadas',[]);
+let moviendo=null;
+$('#recetas-list').innerHTML=recetas.map(r=>`<option value="${esc(r.nombre)}">`).join('');
+function renderSemana(){
+ $('#sem-grid').innerHTML=DIAS.map((d,i)=>`<div class="sem-dia"><h4>${d}</h4>${['comida','cena'].map(t=>`<div class="sem-celda${moviendo&&moviendo.dia===i&&moviendo.tipo===t?' sem-moviendo':''}" data-dia="${i}" data-tipo="${t}"><label>${t==='comida'?'Comida':'Cena'} <input list="recetas-list" data-sem="${i}-${t}" value="${esc(semana[i][t])}" placeholder="Escribe o elige plato"></label><button data-mover="${i}-${t}" title="Mover este plato a otra casilla">⇄</button></div>`).join('')}</div>`).join('');
+ document.querySelectorAll('[data-sem]').forEach(inp=>inp.addEventListener('input',()=>{const[i,t]=inp.dataset.sem.split('-');semana[Number(i)][t]=inp.value;jset('semana',semana)}));
+ document.querySelectorAll('[data-mover]').forEach(b=>b.onclick=()=>{const[i,t]=b.dataset.mover.split('-');moviendo={dia:Number(i),tipo:t};renderSemana();$('#sem-out').textContent='Ahora toca la casilla de destino y los platos se intercambian.'});
+ document.querySelectorAll('.sem-celda').forEach(c=>c.addEventListener('click',e=>{
+  if(!moviendo||e.target.tagName==='INPUT'||e.target.tagName==='BUTTON')return;
+  const d=Number(c.dataset.dia),t=c.dataset.tipo;
+  const tmp=semana[d][t];semana[d][t]=semana[moviendo.dia][moviendo.tipo];semana[moviendo.dia][moviendo.tipo]=tmp;
+  moviendo=null;jset('semana',semana);renderSemana();$('#sem-out').textContent='Platos intercambiados.';
+ }));
+ renderGuardadas();
+}
+function renderGuardadas(){
+ const box=$('#sem-guardadas');
+ box.innerHTML=semanasGuardadas.length?semanasGuardadas.map((s,i)=>`<div class="cad-item"><div><strong>${esc(s.nombre)}</strong><br><span class="hint">${esc(s.fecha||'')}</span></div><div class="cad-actions"><button data-repetir="${i}">Repetir esta semana</button><button data-borrar-sem="${i}">Borrar</button></div></div>`).join(''):'<p class="hint">Aún no has guardado ninguna semana.</p>';
+ box.querySelectorAll('[data-repetir]').forEach(b=>b.onclick=()=>{semana=JSON.parse(JSON.stringify(semanasGuardadas[Number(b.dataset.repetir)].dias));jset('semana',semana);renderSemana();$('#sem-out').textContent='Semana cargada: «'+semanasGuardadas[Number(b.dataset.repetir)].nombre+'».'});
+ box.querySelectorAll('[data-borrar-sem]').forEach(b=>b.onclick=()=>{semanasGuardadas.splice(Number(b.dataset.borrarSem),1);jset('semanas_guardadas',semanasGuardadas);renderGuardadas()});
+}
+$('#sem-guardar').onclick=()=>{
+ const nombre=$('#sem-nombre').value.trim()||('Semana del '+new Date().toLocaleDateString('es-ES'));
+ semanasGuardadas.unshift({nombre,fecha:new Date().toLocaleDateString('es-ES'),dias:JSON.parse(JSON.stringify(semana))});
+ jset('semanas_guardadas',semanasGuardadas);$('#sem-nombre').value='';renderGuardadas();
+ $('#sem-out').textContent='Semana guardada: «'+nombre+'». Podrás repetirla cuando quieras.';
+};
+$('#sem-vaciar').onclick=()=>{semana=vacia();jset('semana',semana);renderSemana();$('#sem-out').textContent='Semana vaciada.'};
+$('#sem-ia').onclick=async()=>{
+ const out=$('#sem-out'),personas=Math.max(1,Number($('#sem-personas').value)||4);
+ const nevera=caducidades.length?[...caducidades].sort((a,b)=>a.fecha.localeCompare(b.fecha)).map(p=>`${p.nombre}${p.cantidad?' ('+p.cantidad+')':''} [${cadLabel(p.fecha).t.toLowerCase()}]`).join(', '):($('#nevera').value||'no indicada');
+ out.textContent='La IA está montando tu semana…';
+ const prompt=`Eres un cocinero práctico y honesto. Monta un menú semanal completo (lunes a domingo, comida y cena) para ${personas} personas. Objetivo: perder grasa y tonificar, sin dietas extremas. Aprovecha primero lo que tengo en la nevera y caduca antes: ${nevera}. Medios de cocina: ${store.get('equipo')||'no indicados'}. Platos caseros españoles en su mayoría, variados, sin repetir plato en la semana, cenas más ligeras que las comidas. Responde SOLO con JSON válido, sin texto antes ni después, con esta forma exacta: {"Lunes":{"comida":"...","cena":"..."},"Martes":{"comida":"...","cena":"..."},"Miércoles":{"comida":"...","cena":"..."},"Jueves":{"comida":"...","cena":"..."},"Viernes":{"comida":"...","cena":"..."},"Sábado":{"comida":"...","cena":"..."},"Domingo":{"comida":"...","cena":"..."}}`;
+ try{
+  const txt=await callGemini(prompt);
+  const m=txt.match(/\{[\s\S]*\}/);if(!m)throw new Error('la IA no devolvió el menú en formato válido');
+  const j=JSON.parse(m[0]);
+  semana=DIAS.map(d=>({comida:String(j[d]?.comida||''),cena:String(j[d]?.cena||'')}));
+  jset('semana',semana);renderSemana();
+  out.textContent='Semana montada por la IA y guardada. Puedes cambiar cualquier plato tocando su casilla, y generar la lista de la compra.';
+ }catch(e){out.textContent='Error de Gemini: '+e.message}
+};
+$('#sem-compra').onclick=()=>{
+ const personas=Math.max(1,Number($('#sem-personas').value)||4);
+ const totales=new Map(),sinReceta=[];
+ semana.forEach(d=>['comida','cena'].forEach(t=>{
+  const plato=(d[t]||'').trim();if(!plato)return;
+  const r=recetas.find(x=>x.nombre.toLowerCase()===plato.toLowerCase());
+  if(!r){sinReceta.push(plato);return}
+  const f=personas/r.base;
+  r.ingredientes.forEach(i=>{const k=i.nombre.toLowerCase()+'|'+i.unidad;const prev=totales.get(k)||{nombre:i.nombre,unidad:i.unidad,cantidad:0};prev.cantidad+=i.cantidad*f;totales.set(k,prev)});
+ }));
+ if(!totales.size&&!sinReceta.length){$('#sem-out').textContent='Primero rellena el menú semanal.';return}
+ const lineas=[...totales.values()].sort((a,b)=>a.nombre.localeCompare(b.nombre,'es')).map(i=>{
+  let q=i.cantidad;if(['ud','diente','hoja','rama','mazorca','rebanada'].includes(i.unidad))q=Math.max(1,Math.round(q));
+  if(i.unidad==='g'&&q>=1000)return `- ${i.nombre}: ${fmt(q/1000)} kg`;
+  if(i.unidad==='ml'&&q>=1000)return `- ${i.nombre}: ${fmt(q/1000)} l`;
+  return `- ${i.nombre}: ${fmt(q)} ${i.unidad}`;
+ });
+ let txt='Lista de la compra de la semana (para '+personas+' personas):\n'+lineas.join('\n');
+ if(sinReceta.length)txt+='\n\nPlatos sin receta en la aplicación (revisa tú sus ingredientes):\n'+[...new Set(sinReceta)].map(p=>'- '+p).join('\n');
+ if(caducidades.length)txt+='\n\nYa tienes en la nevera (descuéntalo si te basta): '+caducidades.map(p=>p.nombre).join(', ')+'.';
+ $('#sem-out').textContent=txt;
+ store.set('lista_compra',txt);if(window.SyncApp)SyncApp.changed();
+};
+$('#sem-out').textContent=store.get('lista_compra');
+window.__misrecetasRefresh=()=>{
+ caducidades=jget('caducidades',[]);
+ const s=jget('semana',null);if(Array.isArray(s)&&s.length===7)semana=s;
+ semanasGuardadas=jget('semanas_guardadas',[]);
+ $('#nevera').value=store.get('nevera_texto');$('#ai-out').textContent=store.get('menu_ia');
+ renderCaducidades();renderSemana();
+};
+renderCaducidades();renderSemana();
+
 
 /* Botón verde/rojo de actualización */
 (async()=>{

@@ -6,7 +6,7 @@
 <title>Mis Recetas</title>
 <meta name="theme-color" content="#7a2e1d">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="app.css?v=11">
+<link rel="stylesheet" href="app.css?v=12">
 </head>
 <body>
 <header>
@@ -17,11 +17,14 @@
 <nav>
   <button data-view="recetas" class="on">Recetas</button>
   <button data-view="menu">Menú con mi nevera</button>
+  <button data-view="nevera">Mi nevera y caducidades</button>
+  <button data-view="semana">Menú semanal</button>
   <button data-view="cocina">Mi cocina</button>
   <button data-view="ajustes">IA</button>
 </nav>
 <main>
 <section id="view-recetas">
+  <div id="caducidad-banner" class="hidden"></div>
   <h2 class="home-title">¿Qué cocina te apetece?</h2>
   <p class="hint">Toca una cocina y entra directamente en sus platos. También puedes seguir usando los desplegables.</p>
   <div id="cuisine-tiles" class="tiles"></div>
@@ -52,6 +55,47 @@
     <pre id="ai-out"></pre>
   </div>
 </section>
+
+<section id="view-nevera" class="hidden">
+  <div class="card">
+    <h2>Mi nevera y caducidades</h2>
+    <p class="hint">Apunta lo que tienes con su fecha de caducidad. La lista se ordena por lo que caduca antes y te avisa al abrir la aplicación.</p>
+    <div class="row">
+      <label>Producto <input id="cad-nombre" placeholder="Pollo, leche, yogures…"></label>
+      <label>Cantidad <input id="cad-cantidad" placeholder="500 g, 2 ud…"></label>
+      <label>Caduca el <input id="cad-fecha" type="date"></label>
+    </div>
+    <button id="cad-add" class="primary">Añadir a mi nevera</button>
+    <p id="cad-msg" class="hint"></p>
+    <div id="cad-list"></div>
+    <button id="cad-aprovechar" class="primary">Aprovechar lo que caduca</button>
+    <p class="hint">Pasa a la IA lo que caduca antes para que te monte platos con ello.</p>
+    <pre id="cad-out"></pre>
+  </div>
+</section>
+<section id="view-semana" class="hidden">
+  <div class="card">
+    <h2>Menú semanal</h2>
+    <p class="hint">Escribe los platos o elígelos de tus recetas. Se guarda solo y no se pierde al cerrar. Para mover un plato, toca ⇄ en su casilla y luego la casilla de destino: se intercambian.</p>
+    <div class="row">
+      <label>Personas <input id="sem-personas" type="number" min="1" value="4"></label>
+    </div>
+    <div id="sem-grid"></div>
+    <datalist id="recetas-list"></datalist>
+    <div class="sync-row">
+      <button id="sem-ia" class="primary">Que la IA monte mi semana</button>
+      <button id="sem-compra" class="primary">Lista de la compra de la semana</button>
+      <button id="sem-vaciar">Vaciar semana</button>
+    </div>
+    <pre id="sem-out"></pre>
+    <h3>Semanas guardadas</h3>
+    <div class="row">
+      <label>Nombre <input id="sem-nombre" placeholder="Semana ligera, semana de paella…"></label>
+    </div>
+    <button id="sem-guardar" class="primary">Guardar esta semana</button>
+    <div id="sem-guardadas"></div>
+  </div>
+</section>
 <section id="view-cocina" class="hidden">
   <div class="card">
     <h2>Mis ollas, sartenes y bandejas</h2>
@@ -72,10 +116,10 @@
   <div class="card" id="sync-box"></div>
 </section>
 </main>
-<script src="recipes.js?v=11"></script>
-<script src="recipes2.js?v=11"></script>
-<script src="app.js?v=11"></script>
-<script>window.SYNC_CFG={prefix:'misrecetas_',file:'misrecetas.json',app:'Mis Recetas',keys:['equipo'],syncedLabel:'tu perfil de cocina (ollas, sartenes y bandejas)',secretLabel:'la clave de Gemini',onApplied:function(){var e=document.querySelector('#equipo');if(e)e.value=localStorage.getItem('misrecetas_equipo')||''}};</script>
-<script src="sync.js?v=11"></script>
+<script src="recipes.js?v=12"></script>
+<script src="recipes2.js?v=12"></script>
+<script src="app.js?v=12"></script>
+<script>window.SYNC_CFG={prefix:'misrecetas_',file:'misrecetas.json',app:'Mis Recetas',keys:['equipo','caducidades','semana','semanas_guardadas','lista_compra','nevera_texto','menu_ia'],syncedLabel:'tu perfil de cocina, tu nevera y caducidades, tu menú semanal y tus semanas guardadas',secretLabel:'la clave de Gemini',onApplied:function(){var e=document.querySelector('#equipo');if(e)e.value=localStorage.getItem('misrecetas_equipo')||'';if(window.__misrecetasRefresh)window.__misrecetasRefresh()}};</script>
+<script src="sync.js?v=12"></script>
 </body>
 </html>
