@@ -129,20 +129,25 @@ $('#sem-guardar').onclick=()=>{
  $('#sem-out').textContent='Semana guardada: «'+nombre+'». Podrás repetirla cuando quieras.';
 };
 $('#sem-vaciar').onclick=()=>{semana=vacia();jset('semana',semana);renderSemana();$('#sem-out').textContent='Semana vaciada.'};
-$('#sem-ia').onclick=async()=>{
+let semTipo='normal';
+document.querySelectorAll('#sem-tipo button').forEach(b=>b.onclick=()=>{semTipo=b.dataset.tipo;document.querySelectorAll('#sem-tipo button').forEach(x=>x.classList.toggle('on',x===b))});
+const SEM_TIPOS={saludable:'menú saludable y equilibrado: mucha verdura, legumbres y pescado, poca fritura y pocos ultraprocesados',perder:'menú para perder peso sin dietas extremas: raciones moderadas, mucha verdura y proteína magra, cenas ligeras, nada de fritos ni salsas pesadas',ninos:'menú para comer con niños: platos caseros que gustan a los niños, sabores suaves, sin picante, con verdura escondida o en formas divertidas, equilibrado',normal:'menú normal de casa, variado y sin restricciones especiales'};
+async function montarSemanaIA(){
  const out=$('#sem-out'),personas=Math.max(1,Number($('#sem-personas').value)||4);
  const nevera=caducidades.length?[...caducidades].sort((a,b)=>a.fecha.localeCompare(b.fecha)).map(p=>`${p.nombre}${p.cantidad?' ('+p.cantidad+')':''} [${cadLabel(p.fecha).t.toLowerCase()}]`).join(', '):($('#nevera').value||'no indicada');
  out.textContent='La IA está montando tu semana…';
- const prompt=`Eres un cocinero práctico y honesto. Monta un menú semanal completo (lunes a domingo, comida y cena) para ${personas} personas. Objetivo: perder grasa y tonificar, sin dietas extremas. Aprovecha primero lo que tengo en la nevera y caduca antes: ${nevera}. Medios de cocina: ${store.get('equipo')||'no indicados'}. Platos caseros españoles en su mayoría, variados, sin repetir plato en la semana, cenas más ligeras que las comidas. Responde SOLO con JSON válido, sin texto antes ni después, con esta forma exacta: {"Lunes":{"comida":"...","cena":"..."},"Martes":{"comida":"...","cena":"..."},"Miércoles":{"comida":"...","cena":"..."},"Jueves":{"comida":"...","cena":"..."},"Viernes":{"comida":"...","cena":"..."},"Sábado":{"comida":"...","cena":"..."},"Domingo":{"comida":"...","cena":"..."}}`;
+ const prompt=`Eres un cocinero práctico y honesto. Monta un menú semanal completo (lunes a domingo, comida y cena) para ${personas} personas. Tipo de menú elegido: ${SEM_TIPOS[semTipo]}. Elige tú las recetas. Aprovecha primero lo que tengo en la nevera y caduca antes: ${nevera}. Medios de cocina: ${store.get('equipo')||'no indicados'}. Platos caseros españoles en su mayoría, variados, sin repetir plato en la semana, cenas más ligeras que las comidas. Responde SOLO con JSON válido, sin texto antes ni después, con esta forma exacta: {"Lunes":{"comida":"...","cena":"..."},"Martes":{"comida":"...","cena":"..."},"Miércoles":{"comida":"...","cena":"..."},"Jueves":{"comida":"...","cena":"..."},"Viernes":{"comida":"...","cena":"..."},"Sábado":{"comida":"...","cena":"..."},"Domingo":{"comida":"...","cena":"..."}}`;
  try{
   const txt=await callGemini(prompt);
   const m=txt.match(/\{[\s\S]*\}/);if(!m)throw new Error('la IA no devolvió el menú en formato válido');
   const j=JSON.parse(m[0]);
   semana=DIAS.map(d=>({comida:String(j[d]?.comida||''),cena:String(j[d]?.cena||'')}));
   jset('semana',semana);renderSemana();
-  out.textContent='Semana montada por la IA y guardada. Puedes cambiar cualquier plato tocando su casilla, y generar la lista de la compra.';
+  out.textContent='Menú semanal montado por la IA y guardado. Puedes cambiar cualquier plato tocando su casilla, y generar la lista de la compra.';
  }catch(e){out.textContent='Error de Gemini: '+e.message}
-};
+}
+$('#sem-ia').onclick=montarSemanaIA;
+$('#sem-hazme').onclick=montarSemanaIA;
 $('#sem-compra').onclick=()=>{
  const personas=Math.max(1,Number($('#sem-personas').value)||4);
  const totales=new Map(),sinReceta=[];

@@ -6,7 +6,7 @@
 <title>Mis Recetas</title>
 <meta name="theme-color" content="#7a2e1d">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="app.css?v=12">
+<link rel="stylesheet" href="app.css?v=13">
 </head>
 <body>
 <header>
@@ -77,6 +77,17 @@
   <div class="card">
     <h2>Menú semanal</h2>
     <p class="hint">Escribe los platos o elígelos de tus recetas. Se guarda solo y no se pierde al cerrar. Para mover un plato, toca ⇄ en su casilla y luego la casilla de destino: se intercambian.</p>
+    <div class="card" style="margin:12px 0">
+      <h3>Hazme el menú semanal</h3>
+      <p class="hint">Elige solo el tipo de menú y la IA elige las recetas.</p>
+      <div class="chips" id="sem-tipo">
+        <button data-tipo="saludable">Saludable</button>
+        <button data-tipo="perder">Perder peso</button>
+        <button data-tipo="ninos">Con niños</button>
+        <button data-tipo="normal" class="on">Normal</button>
+      </div>
+      <button id="sem-hazme" class="primary" style="font-size:1.15em;padding:14px 22px">🍽️ Hazme el menú semanal</button>
+    </div>
     <div class="row">
       <label>Personas <input id="sem-personas" type="number" min="1" value="4"></label>
     </div>
@@ -116,10 +127,10 @@
   <div class="card" id="sync-box"></div>
 </section>
 </main>
-<script src="recipes.js?v=12"></script>
-<script src="recipes2.js?v=12"></script>
-<script src="app.js?v=12"></script>
+<script src="recipes.js?v=13"></script>
+<script src="recipes2.js?v=13"></script>
+<script src="app.js?v=13"></script>
 <script>window.SYNC_CFG={prefix:'misrecetas_',file:'misrecetas.json',app:'Mis Recetas',keys:['equipo','caducidades','semana','semanas_guardadas','lista_compra','nevera_texto','menu_ia'],syncedLabel:'tu perfil de cocina, tu nevera y caducidades, tu menú semanal y tus semanas guardadas',secretLabel:'la clave de Gemini',onApplied:function(){var e=document.querySelector('#equipo');if(e)e.value=localStorage.getItem('misrecetas_equipo')||'';if(window.__misrecetasRefresh)window.__misrecetasRefresh()}};</script>
-<script src="sync.js?v=12"></script>
+<script src="sync.js?v=13"></script>
 </body>
 </html>
