@@ -6,7 +6,7 @@
 <title>Mis Recetas</title>
 <meta name="theme-color" content="#7a2e1d">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="app.css?v=16">
+<link rel="stylesheet" href="app.css?v=17">
 </head>
 <body>
 <header>
@@ -85,7 +85,11 @@
         <button data-tipo="perder">Perder peso</button>
         <button data-tipo="ninos">Con niños</button>
         <button data-tipo="normal" class="on">Normal</button>
+        <button data-tipo="hiperproteica">Hiperproteica</button>
+        <button data-tipo="keto">Keto</button>
+        <button data-tipo="otra">Otra</button>
       </div>
+      <div class="row" id="sem-otra-row" hidden><label>¿Qué tipo de menú quieres? <input id="sem-otra" placeholder="Asiática, vegetariana, sin gluten, mediterránea…"></label></div>
       <p class="hint">¿De dónde salen los platos?</p>
       <div class="chips" id="sem-origen">
         <button data-origen="app" class="on">De mis recetas</button>
@@ -130,10 +134,10 @@
   <div class="card" id="sync-box"></div>
 </section>
 </main>
-<script src="recipes.js?v=16"></script>
-<script src="recipes2.js?v=16"></script>
-<script src="app.js?v=16"></script>
+<script src="recipes.js?v=17"></script>
+<script src="recipes2.js?v=17"></script>
+<script src="app.js?v=17"></script>
 <script>window.SYNC_CFG={prefix:'misrecetas_',file:'misrecetas.json',app:'Mis Recetas',keys:['equipo','caducidades','semana','semanas_guardadas','lista_compra','nevera_texto','menu_ia'],syncedLabel:'tu perfil de cocina, tu nevera y caducidades, tu menú semanal y tus semanas guardadas',secretLabel:'la clave de Gemini',onApplied:function(){var e=document.querySelector('#equipo');if(e)e.value=localStorage.getItem('misrecetas_equipo')||'';if(window.__misrecetasRefresh)window.__misrecetasRefresh()}};</script>
-<script src="sync.js?v=16"></script>
+<script src="sync.js?v=17"></script>
 </body>
 </html>
