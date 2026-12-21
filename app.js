@@ -168,7 +168,8 @@ $('#sem-compra').onclick=()=>{
   r.ingredientes.forEach(i=>{const k=i.nombre.toLowerCase()+'|'+i.unidad;const prev=totales.get(k)||{nombre:i.nombre,unidad:i.unidad,cantidad:0};prev.cantidad+=i.cantidad*f;totales.set(k,prev)});
  }));
  if(!totales.size&&!sinReceta.length){$('#sem-out').textContent='Primero rellena el menú semanal.';return}
- const lineas=[...totales.values()].sort((a,b)=>a.nombre.localeCompare(b.nombre,'es')).map(i=>{
+ const productos=[...totales.values()].sort((a,b)=>a.nombre.localeCompare(b.nombre,'es'));
+ const lineas=productos.map(i=>{
   let q=i.cantidad;if(['ud','diente','hoja','rama','mazorca','rebanada'].includes(i.unidad))q=Math.max(1,Math.round(q));
   if(i.unidad==='g'&&q>=1000)return `- ${i.nombre}: ${fmt(q/1000)} kg`;
   if(i.unidad==='ml'&&q>=1000)return `- ${i.nombre}: ${fmt(q/1000)} l`;
@@ -178,14 +179,37 @@ $('#sem-compra').onclick=()=>{
  if(sinReceta.length)txt+='\n\nPlatos sin receta en la aplicación (revisa tú sus ingredientes):\n'+[...new Set(sinReceta)].map(p=>'- '+p).join('\n');
  if(caducidades.length)txt+='\n\nYa tienes en la nevera (descuéntalo si te basta): '+caducidades.map(p=>p.nombre).join(', ')+'.';
  $('#sem-out').textContent=txt;
- store.set('lista_compra',txt);if(window.SyncApp)SyncApp.changed();
+ store.set('lista_compra',txt);
+ store.set('lista_productos',JSON.stringify(productos.map((i,idx)=>({nombre:i.nombre,detalle:lineas[idx].replace(/^- [^:]+: /,'')}))));
+ renderBuscarSupers();
+ if(window.SyncApp)SyncApp.changed();
 };
+const SUPERS=[
+ {nombre:'Mercadona',url:q=>'https://tienda.mercadona.es/search-results?query='+q},
+ {nombre:'Consum',url:q=>'https://tienda.consum.es/es/search?query='+q},
+ {nombre:'Charter (Consum)',url:q=>'https://tienda.consum.es/es/search?query='+q},
+ {nombre:'Carrefour',url:q=>'https://www.carrefour.es/supermercado?query='+q},
+ {nombre:'Lidl',url:q=>'https://www.lidl.es/q/search?q='+q},
+ {nombre:'Dia',url:q=>'https://www.dia.es/compra-online/search?text='+q}];
+function renderBuscarSupers(){
+ const box=$('#sem-buscar');if(!box)return;
+ let productos=[];
+ try{productos=JSON.parse(store.get('lista_productos','[]'))||[]}catch(e){}
+ if(!Array.isArray(productos)||!productos.length){
+  productos=store.get('lista_compra').split('\n').filter(l=>l.startsWith('- ')&&l.includes(': ')).map(l=>{const p=l.slice(2).split(': ');return{nombre:p[0],detalle:p.slice(1).join(': ')}});
+ }
+ if(!productos.length){box.innerHTML='';return}
+ box.innerHTML='<h3>Buscar cada producto en los supermercados</h3><p class="hint">Toca un supermercado y se abre su web buscando ese producto, para ver su precio. Charter no tiene tienda online propia: su botón abre Consum, que es su misma cadena y surtido.</p>'+
+  productos.map(p=>'<div class="buscar-prod"><b>'+esc(p.nombre)+(p.detalle?' · '+esc(p.detalle):'')+'</b><div class="buscar-botones">'+
+   SUPERS.map(s=>'<a target="_blank" rel="noopener" href="'+s.url(encodeURIComponent(p.nombre))+'">'+s.nombre+'</a>').join('')+'</div></div>').join('');
+}
 $('#sem-out').textContent=store.get('lista_compra');
+renderBuscarSupers();
 window.__misrecetasRefresh=()=>{
  caducidades=jget('caducidades',[]);
  const s=jget('semana',null);if(Array.isArray(s)&&s.length===7)semana=s;
  semanasGuardadas=jget('semanas_guardadas',[]);
- $('#nevera').value=store.get('nevera_texto');$('#ai-out').textContent=store.get('menu_ia');
+ $('#nevera').value=store.get('nevera_texto');$('#ai-out').textContent=store.get('menu_ia');$('#sem-out').textContent=store.get('lista_compra');renderBuscarSupers();
  renderCaducidades();renderSemana();
 };
 renderCaducidades();renderSemana();
