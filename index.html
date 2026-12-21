@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mis Recetas</title>
+<title>¿Qué comemos hoy?</title>
 <meta name="theme-color" content="#7a2e1d">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="app.css?v=18">
+<link rel="stylesheet" href="app.css?v=19">
 </head>
 <body>
 <header>
-  <h1>Mis Recetas</h1>
+  <h1>¿Qué comemos hoy?</h1>
   <p>Cocina española y del mundo, menús con lo que tienes y cantidades para las personas que digas.</p>
   <button id="update-btn" class="update-btn ok" title="Comprobar actualizaciones">● Actualizado</button>
 </header>
@@ -135,10 +135,10 @@
   <div class="card" id="sync-box"></div>
 </section>
 </main>
-<script src="recipes.js?v=18"></script>
-<script src="recipes2.js?v=18"></script>
-<script src="app.js?v=18"></script>
-<script>window.SYNC_CFG={prefix:'misrecetas_',file:'misrecetas.json',app:'Mis Recetas',keys:['equipo','caducidades','semana','semanas_guardadas','lista_compra','lista_productos','nevera_texto','menu_ia'],syncedLabel:'tu perfil de cocina, tu nevera y caducidades, tu menú semanal y tus semanas guardadas',secretLabel:'la clave de Gemini',onApplied:function(){var e=document.querySelector('#equipo');if(e)e.value=localStorage.getItem('misrecetas_equipo')||'';if(window.__misrecetasRefresh)window.__misrecetasRefresh()}};</script>
-<script src="sync.js?v=18"></script>
+<script src="recipes.js?v=19"></script>
+<script src="recipes2.js?v=19"></script>
+<script src="app.js?v=19"></script>
+<script>window.SYNC_CFG={prefix:'misrecetas_',file:'misrecetas.json',app:'¿Qué comemos hoy?',keys:['equipo','caducidades','semana','semanas_guardadas','lista_compra','lista_productos','nevera_texto','menu_ia'],syncedLabel:'tu perfil de cocina, tu nevera y caducidades, tu menú semanal y tus semanas guardadas',secretLabel:'la clave de Gemini',onApplied:function(){var e=document.querySelector('#equipo');if(e)e.value=localStorage.getItem('misrecetas_equipo')||'';if(window.__misrecetasRefresh)window.__misrecetasRefresh()}};</script>
+<script src="sync.js?v=19"></script>
 </body>
 </html>
