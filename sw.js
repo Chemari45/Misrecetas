@@ -1,4 +1,4 @@
-const CACHE='misrecetas-v15';const FILES=['./','index.html','app.css?v=12','app.js?v=12','sync.js?v=12','recipes.js?v=12','recipes2.js?v=12','manifest.webmanifest'];
+const CACHE='misrecetas-v16';const FILES=['./','index.html','app.css?v=16','app.js?v=16','sync.js?v=16','recipes.js?v=16','recipes2.js?v=16','manifest.webmanifest'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('message',e=>{if(e.data&&e.data.type==='SKIP_WAITING')self.skipWaiting()});

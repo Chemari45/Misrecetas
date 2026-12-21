@@ -129,10 +129,12 @@ $('#sem-guardar').onclick=()=>{
  $('#sem-out').textContent='Semana guardada: «'+nombre+'». Podrás repetirla cuando quieras.';
 };
 $('#sem-vaciar').onclick=()=>{semana=vacia();jset('semana',semana);renderSemana();$('#sem-out').textContent='Semana vaciada.'};
-let semTipo='normal';
-document.querySelectorAll('#sem-tipo button').forEach(b=>b.onclick=()=>{semTipo=b.dataset.tipo;document.querySelectorAll('#sem-tipo button').forEach(x=>x.classList.toggle('on',x===b))});
-let semOrigen='app';
-document.querySelectorAll('#sem-origen button').forEach(b=>b.onclick=()=>{semOrigen=b.dataset.origen;document.querySelectorAll('#sem-origen button').forEach(x=>x.classList.toggle('on',x===b))});
+let semTipo=store.get('sem_tipo','normal');if(!['saludable','perder','ninos','normal'].includes(semTipo))semTipo='normal';
+document.querySelectorAll('#sem-tipo button').forEach(b=>{b.classList.toggle('on',b.dataset.tipo===semTipo);b.onclick=()=>{semTipo=b.dataset.tipo;store.set('sem_tipo',semTipo);document.querySelectorAll('#sem-tipo button').forEach(x=>x.classList.toggle('on',x===b))}});
+let semOrigen=store.get('sem_origen','app');if(!['app','general','combinado'].includes(semOrigen))semOrigen='app';
+document.querySelectorAll('#sem-origen button').forEach(b=>{b.classList.toggle('on',b.dataset.origen===semOrigen);b.onclick=()=>{semOrigen=b.dataset.origen;store.set('sem_origen',semOrigen);document.querySelectorAll('#sem-origen button').forEach(x=>x.classList.toggle('on',x===b))}});
+const semPersonasGuardadas=parseInt(store.get('sem_personas',''),10);if(semPersonasGuardadas>=1)$('#sem-personas').value=semPersonasGuardadas;
+$('#sem-personas').addEventListener('change',()=>store.set('sem_personas',String(Math.max(1,Number($('#sem-personas').value)||4))));
 const SEM_TIPOS={saludable:'menú saludable y equilibrado: mucha verdura, legumbres y pescado, poca fritura y pocos ultraprocesados',perder:'menú para perder peso sin dietas extremas: raciones moderadas, mucha verdura y proteína magra, cenas ligeras, nada de fritos ni salsas pesadas',ninos:'menú para comer con niños: platos caseros que gustan a los niños, sabores suaves, sin picante, con verdura escondida o en formas divertidas, equilibrado',normal:'menú normal de casa, variado y sin restricciones especiales'};
 async function montarSemanaIA(){
  const out=$('#sem-out'),personas=Math.max(1,Number($('#sem-personas').value)||4);
@@ -148,7 +150,6 @@ async function montarSemanaIA(){
   out.textContent='Menú semanal montado por la IA y guardado. Puedes cambiar cualquier plato tocando su casilla, y generar la lista de la compra.';
  }catch(e){out.textContent='Error de Gemini: '+e.message}
 }
-$('#sem-ia').onclick=montarSemanaIA;
 $('#sem-hazme').onclick=montarSemanaIA;
 $('#sem-compra').onclick=()=>{
  const personas=Math.max(1,Number($('#sem-personas').value)||4);
