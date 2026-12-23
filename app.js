@@ -8,12 +8,12 @@ fill($('#cocina'),uniq(recetas.map(r=>r.cocina)),'Todas las cocinas');
 fill($('#categoria'),uniq(recetas.map(r=>r.categoria)),'Todas las secciones');
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));['recetas','menu','nevera','semana','cocina','ajustes'].forEach(v=>$('#view-'+v).classList.toggle('hidden',v!==b.dataset.view))});
 
-const CUISINE_IMG={'Española':'assets/espanola.jpg','Italiana':'assets/italiana.jpg','Argentina':'assets/argentina.jpg','Ecuatoriana':'assets/ecuatoriana.jpg','Colombiana':'assets/colombiana.jpg','Francesa':'assets/francesa.jpg','Japonesa':'assets/japonesa.jpg','Asiática':'assets/asiatica.jpg','Rumana':'assets/rumana.jpg','Rusa':'assets/rusa.jpg'};
+const CUISINE_IMG={'Mis guardadas':'assets/espanola.jpg','Española':'assets/espanola.jpg','Italiana':'assets/italiana.jpg','Argentina':'assets/argentina.jpg','Ecuatoriana':'assets/ecuatoriana.jpg','Colombiana':'assets/colombiana.jpg','Francesa':'assets/francesa.jpg','Japonesa':'assets/japonesa.jpg','Asiática':'assets/asiatica.jpg','Rumana':'assets/rumana.jpg','Rusa':'assets/rusa.jpg'};
 function renderTiles(){
- const cuisines=['Española',...uniq(recetas.map(r=>r.cocina)).filter(c=>c!=='Española')];
+ const cuisines=[...(recetas.some(r=>r.cocina==='Mis guardadas')?['Mis guardadas']:[]),'Española',...uniq(recetas.map(r=>r.cocina)).filter(c=>c!=='Española'&&c!=='Mis guardadas')];
  $('#cuisine-tiles').innerHTML=cuisines.map(c=>{
   const n=recetas.filter(r=>r.cocina===c).length;
-  return `<button class="tile" data-cuisine="${c}" style="background-image:linear-gradient(180deg,transparent 35%,rgba(0,0,0,.72)),url('${CUISINE_IMG[c]||''}')"><span>Cocina ${c.toLowerCase()}</span><small>${n} recetas</small></button>`;
+  return `<button class="tile" data-cuisine="${c}" style="background-image:linear-gradient(180deg,transparent 35%,rgba(0,0,0,.72)),url('${CUISINE_IMG[c]||''}')"><span>${c==='Mis guardadas'?'⭐ Mis guardadas':'Cocina '+c.toLowerCase()}</span><small>${n} recetas</small></button>`;
  }).join('');
  document.querySelectorAll('.tile').forEach(b=>b.onclick=()=>{$('#cocina').value=b.dataset.cuisine;render();$('#count').scrollIntoView({behavior:'smooth'})});
  const cats=uniq(recetas.map(r=>r.categoria));
