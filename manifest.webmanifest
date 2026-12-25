@@ -1,12 +1,12 @@
 {
- "background_color": "#fff8f0",
+ "background_color": "#000000",
  "display": "standalone",
  "icons": [
   {
    "src": "icon.svg",
    "sizes": "any",
    "type": "image/svg+xml",
-   "purpose": "any"
+   "purpose": "any maskable"
   }
  ],
  "name": "¿Qué comemos hoy?",
